@@ -1,0 +1,11 @@
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\bin\Debug\net48\App.config
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\bin\Debug\net48\Reports.exe.config
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\bin\Debug\net48\Reports.exe
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\bin\Debug\net48\Reports.pdb
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\bin\Debug\net48\SAPBusinessOneSDK.dll
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\obj\Debug\net48\Reports.AssemblyInfoInputs.cache
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\obj\Debug\net48\Reports.AssemblyInfo.cs
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\obj\Debug\net48\Reports.csproj.CoreCompileInputs.cache
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\obj\Debug\net48\Reports.csproj.CopyComplete
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\obj\Debug\net48\Reports.exe
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Reports\obj\Debug\net48\Reports.pdb

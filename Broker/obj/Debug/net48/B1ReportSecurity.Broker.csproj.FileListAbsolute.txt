@@ -1,0 +1,17 @@
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\App.config
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\pdfium.dll
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\B1ReportSecurity.Broker.exe.config
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\B1ReportSecurity.Broker.exe
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\B1ReportSecurity.Broker.pdb
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\Docnet.Core.dll
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\LICENSE
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\CrystalDecisions.CrystalReports.Engine.dll
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\CrystalDecisions.ReportSource.dll
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\CrystalDecisions.Shared.dll
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\bin\Debug\net48\SAPBusinessOneSDK.dll
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\obj\Debug\net48\B1ReportSecurity.Broker.AssemblyInfoInputs.cache
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\obj\Debug\net48\B1ReportSecurity.Broker.AssemblyInfo.cs
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\obj\Debug\net48\B1ReportSecurity.Broker.csproj.CoreCompileInputs.cache
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\obj\Debug\net48\B1ReportSecurity.Broker.csproj.CopyComplete
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\obj\Debug\net48\B1ReportSecurity.Broker.exe
+C:\Users\R3COM10\Downloads\B1ReportCenter_v3\B1ReportCenter\Broker\obj\Debug\net48\B1ReportSecurity.Broker.pdb
