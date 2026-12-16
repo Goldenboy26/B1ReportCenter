@@ -129,12 +129,61 @@ namespace GuardProbe
             bubble = true;
             try
             {
-                if (!_logItems) return;
+                if (p.EventType == SAPbouiCOM.BoEventTypes.et_FORM_LOAD && !p.BeforeAction)
+                    Log("FormLoad form=" + formUid + " type=" + p.FormTypeEx);
                 if (p.EventType != SAPbouiCOM.BoEventTypes.et_ITEM_PRESSED || !p.BeforeAction) return;
-                Log("ItemPressed form=" + formUid + " formType=" + p.FormTypeEx + " item=" + p.ItemUID);
+                if (_logItems) Log("ItemPressed form=" + formUid + " formType=" + p.FormTypeEx + " item=" + p.ItemUID);
+                if (p.FormTypeEx == "10060213") Log(DumpForm(formUid));
             }
             catch (Exception ex) { Log("ERROR OnItem: " + ex); }
         }
+
+
+        private string DumpForm(string uid)
+        {
+            var sb = new StringBuilder("FORMDUMP ");
+            try
+            {
+                var f = _app.Forms.Item(uid);
+                sb.Append("type=" + f.TypeEx + " title=\"" + f.Title + "\" ");
+                for (int i = 0; i < f.Items.Count; i++)
+                {
+                    var it = f.Items.Item(i);
+                    sb.Append("[" + it.UniqueID + " " + it.Type + " ");
+                    try
+                    {
+                        object s = it.Specific;
+                        if (s is SAPbouiCOM.StaticText) sb.Append(((SAPbouiCOM.StaticText)s).Caption);
+                        else if (s is SAPbouiCOM.EditText) sb.Append(((SAPbouiCOM.EditText)s).Value);
+                        else if (s is SAPbouiCOM.Button) sb.Append(((SAPbouiCOM.Button)s).Caption);
+                        else if (s is SAPbouiCOM.CheckBox) sb.Append(((SAPbouiCOM.CheckBox)s).Checked);
+                        else if (s is SAPbouiCOM.ComboBox) { var c = (SAPbouiCOM.ComboBox)s; sb.Append(c.Selected == null ? "(none)" : c.Selected.Description); }
+                        else if (s is SAPbouiCOM.Matrix)
+                        {
+                            var m = (SAPbouiCOM.Matrix)s; sb.Append("rows=" + m.RowCount + " sel=");
+                            int sel = m.GetNextSelectedRow(0, SAPbouiCOM.BoOrderType.ot_RowOrder); sb.Append(sel);
+                            for (int r = 1; r <= Math.Min(m.RowCount, 30); r++)
+                            {
+                                sb.Append(" {" + r + ":");
+                                for (int c = 0; c < m.Columns.Count; c++)
+                                {
+                                    object cs = m.Columns.Item(c).Cells.Item(r).Specific;
+                                    if (cs is SAPbouiCOM.EditText) sb.Append(((SAPbouiCOM.EditText)cs).Value + "|");
+                                    else if (cs is SAPbouiCOM.StaticText) sb.Append(((SAPbouiCOM.StaticText)cs).Caption + "|");
+                                    else if (cs is SAPbouiCOM.CheckBox) sb.Append(((SAPbouiCOM.CheckBox)cs).Checked + "|");
+                                }
+                                sb.Append("}");
+                            }
+                        }
+                    }
+                    catch (Exception ex) { sb.Append("<" + ex.GetType().Name + ">"); }
+                    sb.Append("] ");
+                }
+            }
+            catch (Exception ex) { sb.Append("<" + ex.Message + ">"); }
+            return sb.ToString();
+        }
+
 
         private void OnPrint(ref SAPbouiCOM.PrintEventInfo e, out bool bubble) { Handle("PrintEvent", e, typeof(SAPbouiCOM.PrintEventInfo), out bubble); }
 
@@ -264,18 +313,35 @@ namespace GuardProbe
 
         private static object Prop(object o, Type t, string name)
         {
-            try { var p = t.GetProperty(name); return p == null ? null : p.GetValue(o, null); } catch { return null; }
+            try
+            {
+                foreach (var ty in new[] { t, o.GetType() })
+                {
+                    var p = ty.GetProperty(name); if (p != null) return p.GetValue(o, null);
+                    var f = ty.GetField(name); if (f != null) return f.GetValue(o);
+                }
+            }
+            catch { }
+            return null;
         }
 
         // All readable properties of an event-info INTERFACE type, so nothing has to be guessed.
         private static string Dump(object o, Type t)
         {
             var sb = new StringBuilder();
-            foreach (var p in t.GetProperties())
+            foreach (var ty in new[] { t, o.GetType() }.Distinct())
             {
-                if (p.GetIndexParameters().Length > 0) continue;
-                object v; try { v = p.GetValue(o, null); } catch (Exception ex) { v = "<" + ex.GetType().Name + ">"; }
-                sb.Append(p.Name).Append('=').Append(v == null ? "null" : Convert.ToString(v)).Append("; ");
+                foreach (var p in ty.GetProperties())
+                {
+                    if (p.GetIndexParameters().Length > 0) continue;
+                    object v; try { v = p.GetValue(o, null); } catch (Exception ex) { v = "<" + ex.GetType().Name + ">"; }
+                    sb.Append(p.Name).Append('=').Append(v == null ? "null" : Convert.ToString(v)).Append("; ");
+                }
+                foreach (var f in ty.GetFields())
+                {
+                    object v; try { v = f.GetValue(o); } catch (Exception ex) { v = "<" + ex.GetType().Name + ">"; }
+                    sb.Append(f.Name).Append('=').Append(v == null ? "null" : Convert.ToString(v)).Append("; ");
+                }
             }
             return sb.ToString();
         }

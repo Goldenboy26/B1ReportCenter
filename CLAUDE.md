@@ -151,3 +151,33 @@ Files: `CLAUDE.md`, `GuardProbe/GuardProbe.csproj`, `GuardProbe/Program.cs`, `Gu
 Not compiled or run.
 Open: probe results (section 4); whether B1 marks printed documents with its own flag on the user's document types (D9); exact document types in scope; whether preview-window export is interceptable.
 Next: user builds and runs the probe and sends the log; then step 3 of section 7.
+
+### Probe results (sessions 8-9, all run on production GLRI_PROD1; B1 version 1000230, patch name not yet sent)
+R1 Events: PrintEvent has BeforeAction + ActionSuccess (after-event exists). MenuEvent has no success flag.
+   Every PrintEvent reports PrintEventType=pet_PrintPreview, even for Export > Text, so classify by the last MenuEvent uid.
+R2 Document: form type 133 = A/R Invoice, 140 = Delivery. DBDataSources.Item(0) gives DocEntry and DocNum
+   (both empty on a blank form: treat as "no document").
+R3 B1 printed flag: Printed (char Y/N) exists on ODLN ODPI OINV OJDT OPCH OPDN OPOR OQUT ORCT ORDR ORIN ORPD OVPM.
+   Y on old documents, N on new ones (OINV 84129). Whether a real print sets it is NOT yet tested (D9 stays open).
+R4 Menu hook uids on the document form: 518 Page Setup, 519 Preview, 520 Print, 521 Preview Layouts, 522 Select Layout and Print,
+   Send 3337 Message / 6657 Mailer / 6660 Outlook / 6659 Fax, Export 7176 PDF / 7172 Text / 7174 Unformatted / 7173 Image /
+   7175 Form to XML / 7169 MS-Excel / 7170 MS-Word. Cancelled with BubbleEvent=false (no after-event followed): 520, 521, 522, 3337, 7176.
+   Export 7169/7170/7175 raise only MenuEvent and were not cancelled (regex did not match). 7172 also raised a PrintEvent (cancelled).
+   Toolbar Preview = menu 519 (menu event, then PrintEvent), document readable.
+R5 Layout: PrintEvent.ReportCode/ReportTemplate are always empty; LayoutKeyEvent never fired. Default layout opens without a dialog;
+   its name appears only in the viewer window title (form type 10004100), after the action. Preview Layouts opens a picker (type 10060213),
+   but its contents were never captured. RDOC name-to-code mapping is unreliable (viewer titles did not match the DocName rows found).
+   => the layout cannot be known at cancel time on the document form.
+R6 Viewer window (type 10004100): Print = MenuEvent 520 only (no PrintEvent, no success flag), and it has no document header datasource.
+R7 NOT tested: re-invoke after cancel, whether a real Print changes Printed, viewer File>Export/Send, bulk Document Printing,
+   grid Export to Excel, Query Manager export, the Auto Export PDF Configuration (menu 47628) route. No test company exists yet.
+Consequence: monitor by document type + DocEntry (proposal D19), hook MenuEvent before-actions on document forms. D7 (layout flags) cannot work as written.
+
+### Session 8-9 - 2026-12-16 - probe runs
+Asked: user ran the probe five times (user-defined reports, menu dump, documents, RDOC query, cancel toggles) and asked to proceed.
+Done: fixed field-reflection in Probe.cs (public fields); found one PrintEvent with before/after; mapped document
+  menus, export/send uids and the printed-flag columns; showed menu-level cancel works. Results are in section 4 (R1-R7).
+Files: Probe/Probe.cs (field reflection; OnItem/DumpForm and a COMMAND log line were proposed, not confirmed applied).
+Decisions: D19 proposed, not confirmed.
+Open: D19; re-invoke; flag change on real print; viewer export/send; bulk Document Printing; grid export; test company; B1 patch.
+Next: UDT creation, authorizer password form, approval dialog (do not depend on the hook), then the reprint guard.
