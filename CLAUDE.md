@@ -4,7 +4,7 @@
 
 **Rules for every session (LLM or human):**
 1. At the end of EVERY session append an entry to section 12 (asked / done / files / decisions / open / next) and refresh section 5 (status).
-2. Say "not compiled / not run" until the user reports a real build or test. Nothing in this repository has ever been compiled by the user (the authoring sandbox has no Windows, SAP SDK, SQL Server or C# compiler).
+2. Say "not compiled / not run" until the user reports a real build or test. The authoring sandbox has no Windows, SAP SDK, SQL Server or C# compiler.
 3. Deliver only the files that changed. Keep one file per concern; do not create new README/notes files, extend this one.
 4. Never guess DLL paths, menu IDs, event members, column meanings or layout codes. Ask for probe output (section 4).
 5. Keep it simple. Session 7 threw away a large design because it solved problems the user does not have. Before adding a component, check it against section 1.
@@ -13,171 +13,149 @@
 
 ## 1. Goal (what the user actually wants)
 Two controls inside SAP Business One 10.0 (SQL Server), nothing more:
-1. **Reprint approval.** When a user prints a B1 document (for example an A/R Invoice, identified by document number / DocEntry) on a **monitored layout** and that document was **already printed once on that layout**, B1 must not print until an **authorizer** types his password. Every reprint is logged with the authorizer's name.
-2. **Export approval.** Users may not export the layout (PDF, DOCX, XLSX, CSV, TXT, and so on) unless they have the export right. If they do not, an **authorizer** must type his password for that one export.
+1. **Reprint approval.** When a user prints a B1 document that was **already printed once**, B1 must not print until an **authorizer** types his password. Every reprint is logged with the authorizer's name.
+2. **Export approval.** Users may not export a layout (PDF, DOCX, XLSX, CSV, TXT, and so on) unless an **authorizer** types his password for that one export.
 
 Not goals: server-side rendering, previews, a broker, report lists, print queues, per-user passwords for ordinary users.
 
-## 2. Decisions (settled with the user in session 7; do not re-litigate without a reason)
+## 2. Decisions (settled with the user unless marked otherwise)
 | # | Decision |
 |---|---|
-| D1 | Direction: small **Guard add-on inside B1** (UI API, x86). The broker/Crystal/viewer/print-gate work is archived (see 6). |
+| D1 | Small **Guard add-on inside B1** (UI API, x86). The broker/Crystal/viewer work is archived (section 6). |
 | D2 | **Probe first** (section 4): menu IDs, event members and what can be cancelled are never guessed. |
-| D3 | Only **authorizers** have passwords. Ordinary users are identified by their B1 login (user code read from the B1 connection). |
-| D4 | Reprint and export are approved by an **authorizer typing his own password** on the same screen, one approval per action. An authorizer cannot approve himself. |
-| D5 | **Authorizers** are a fixed list kept by the administrator. Any authorizer may approve any user (pilot). |
-| D6 | **Administrators** are a separate named list (1-2 people), not "all B1 superusers". Authorizer passwords are **set and reset by the administrator** (add-on form, because B1 cannot hash). No password expiry. After 5 wrong attempts the authorizer is **locked until the administrator resets**. |
-| D7 | "Monitored layouts" are a **parameter table** set by the administrator: layout code + flag "reprint needs approval" + flag "export needs approval". Only monitored layouts are checked; everything else works normally. |
-| D8 | "Already printed" is **per (company, object type, DocEntry, layout)**. The add-on keeps its **own print table** with a counter. Print Preview is checked like Print, but a print is **counted only when it is actually let through**. No reprint limit; every reprint is logged. |
-| D9 | If the document is already marked as printed by B1 itself (its own printed flag) and our table has no row, treat it as already printed **if the probe confirms that flag on the user's document types**; otherwise start clean at go-live. |
-| D10 | Export right is **per user** (one flag). Rule: on a monitored layout a user without the export right needs an authorizer's approval for each export. |
-| D11 | An approval is bound to (user, document, layout, action), valid **10 minutes (configurable)**, **consumed on first successful use**. |
-| D12 | Approval is **on the same screen** (authorizer comes to the desk and types). Remote approval (request/approve later) is a possible later phase, not now. |
-| D13 | Export scope: layout export from the viewer (a) and PDF/e-mail from the document form (d) are mandatory. Grid "Export to Excel", Query Manager results and printing to a "PDF printer" are only covered if the probe finds a cancellable event; otherwise they are stated as limits and handled by B1 authorizations. |
-| D14 | If the check cannot run for a monitored layout (UDT missing, DB error, add-on error): **block with a clear message** (fail closed). Non-monitored layouts are untouched. |
-| D15 | Storage: **user-defined tables (UDTs)** created through the DI API, in each company database, one company for the pilot, data per company. B1 authorizations restrict the tables to administrators. **State the limit: anyone with database access can read or alter these tables.** |
-| D16 | Real control needs **B1 authorizations**: native Print/Export rights removed for ordinary users so printing is only possible through the add-on's route, and the add-on registered to start for every user. This is an administrative decision, not code. |
-| D17 | A read-only **log list form** in the add-on (print table, approval log). Not a priority for the first release. |
-| D18 | Environment: SQL Server, B1 10.0, Visual Studio 2019, SDK in `C:\Program Files (x86)\SAP\SAP Business One SDK`. Add-on is x86 (confirm the B1 client process is 32-bit). |
+| D3 | Only **authorizers** have passwords. Ordinary users are identified by their B1 login. |
+| D4 | An authorizer types his own password on the same screen, one approval per action. An authorizer cannot approve himself. |
+| D5 | Authorizers are a list kept by the administrator. Any B1 user (superuser or not) can be added. Any authorizer may approve any other user. |
+| D6 | Administrators are a separate named list. They set, reset and disable authorizer passwords. No password expiry. After 5 wrong attempts the authorizer is locked until reset. |
+| D7 | Monitored layouts in a parameter table. **Cannot work as written** (R5): see D19. |
+| D8 | Print Preview is checked like Print, but a print is counted only when it is actually let through. No reprint limit. |
+| D9 | Treating B1's own Printed flag as "already printed" only if a test confirms a real print sets it. **Still open**; history currently starts empty. |
+| D10 | **Changed in session 11:** no per-user export right. Every export needs approval. |
+| D11 | An approval is bound to (user, document, action) and used once. |
+| D12 | Approval is on the same screen. Remote approval is a possible later phase. |
+| D13 | Layout export and PDF/e-mail from the document form are mandatory. Grid export, Query Manager and PDF printers are covered only if a cancellable event exists. |
+| D14 | If the check cannot run for a monitored document, block with a clear message (fail closed). |
+| D15 | Storage is user-defined tables (UDTs) in each company database. **Limit: anyone with database access can read or alter them.** |
+| D16 | Real control needs B1 authorizations (native Print/Export rights) and the add-on starting for every user. |
+| D17 | Read-only log list form, not a priority. |
+| D18 | SQL Server, B1 10.0, Visual Studio 2019, SDK in `C:\Program Files (x86)\SAP\SAP Business One SDK`, add-on x86. |
+| D19 | **Assumed, not confirmed by the user:** "already printed" is per (document type, DocEntry), whatever the layout. Types covered now: A/R Invoice (form 133), Delivery (form 140). |
 
-## 3. Design (target, not yet built)
-**Guard add-on** subscribes to the UI API print/layout/menu events, decides, and cancels (`BubbleEvent=false`) the ones that need approval. After a valid approval it lets the same action through (re-invoke of the menu command inside a short allow-window). **Exactly how depends on the probe results.**
+## 3. Design and current implementation (`Guard/`)
+| File | Content |
+|---|---|
+| `Guard.csproj` | net48, x86, references `SAPBusinessOneSDK.dll` |
+| `Program.cs` | B1 connection; menu **Modules > Print Guard** (Set up tables, Authorizers, Test approval dialog); routes menu and print events |
+| `Store.cs` | table setup, admin check, authorizer passwords (PBKDF2-SHA256, 210000 iterations), approval log, print counts |
+| `Forms.cs` | authorizer form (set/reset, disable, make admin) and approval dialog |
+| `ReprintGuard.cs` | cancels preview/print of an already printed document, opens the dialog, re-invokes the menu command |
 
-**UDTs (prefix `RG_`; names are proposals):**
+**UDTs:**
 | UDT | Content |
 |---|---|
-| `@RG_LAYOUT` | Code = layout code; `U_ReprintAppr` Y/N, `U_ExportAppr` Y/N, `U_Active` |
-| `@RG_AUTH` | Code = authorizer user code; hash (base64), salt, iterations, `U_Status` Active/Locked/Disabled, `U_Fails` |
+| `@RG_AUTH` | Code = authorizer user code; Hash, Salt, Iter, Status (Active/Locked/Disabled), Fails |
 | `@RG_ADMIN` | Code = administrator user code |
-| `@RG_USEREXP` | Code = user code; `U_CanExport` Y/N |
-| `@RG_PRINT` | Code = objType\|DocEntry\|layout; DocNum, count, last user, last date/time |
-| `@RG_APPROVAL` | one row per approval attempt: action (REPRINT/EXPORT), user, authorizer, document, layout, result, requested/consumed time |
-| `@RG_CONFIG` | `ApprovalMinutes` (10), `MaxFailed` (5), ... |
+| `@RG_PRINT` | Code = objType\|DocEntry; DocNum, Count, LastUser, LastAt |
+| `@RG_APPROVAL` | one row per attempt: Action, User, Auth, Doc, Result, At, UsedAt (UsedAt is not written yet) |
+| `@RG_CONFIG` | MaxFailed (5), ApprovalMinutes (10, not used yet) |
 
-**Flows**
-- *Print / Print Preview of a monitored layout:* identify document + layout -> look up `@RG_PRINT` (and B1's printed flag if D9 applies) -> never printed: let through and count -> already printed: cancel, show approval dialog (authorizer user code + password) -> valid: write `@RG_APPROVAL`, let the action through once, increment the counter -> invalid: log, count the failure, stay cancelled.
-- *Export of a monitored layout:* user has export right -> let through (log). Otherwise same dialog, action EXPORT.
-- *Admin forms:* authorizer password set/reset (hash with the existing PBKDF2 code), lock/unlock, read-only log list.
+`@RG_USEREXP` was removed in session 11 and `@RG_LAYOUT` was never created.
 
-**Reuse from the archived work:** `Crypto.cs` `PasswordHasher` (PBKDF2-SHA256, constant-time compare), `CredentialService.PolicyError` and its tests, the lockout idea. The SQL stored-procedure/RSM schema is **not** reused (UDTs instead).
+**Print flow:** menu 519/520/521/522 on a covered document: count 0 lets it through; otherwise cancel, ask for approval, re-invoke once (10-second window). A print is counted on the successful PrintEvent after 520/522. Print from the viewer window (type 10004100) is attributed to the last previewed document and counted when let through.
 
-## 4. Probe (`GuardProbe/`, delivered in session 7, not compiled)
-Read-only add-on that answers: which events/menu commands fire for Print, Print Preview, PDF/e-mail, layout export; whether document, layout code and B1's printed flag are readable at that moment; whether the action can be cancelled; whether it can be re-invoked after a cancel.
-Files: `GuardProbe.csproj`, `Program.cs`, `Probe.cs`, `App.config`. Log: `%TEMP%\GuardProbe.log`. Menu: **Modules > Guard Probe** (dump menus, dump "printed" columns, toggle cancel of print/layout events, toggle cancel of matching menu commands, re-invoke last cancelled command).
+**Setup:** run by a B1 superuser; the first one to run it becomes the first administrator. Tables are created in the company currently logged into.
 
-**Scenarios to run (note the exact steps next to the log):**
-1. Start the probe. Run "Dump all menus" and "Dump 'printed' columns".
-2. Open a **posted** A/R Invoice (and one other type, for example Delivery). Use: toolbar Print, toolbar Print Preview, File menu Print / Print Preview, right-click, and any Send/Export/PDF/e-mail command.
-3. In the **preview window**, press every export/save/print button.
-4. B1 **Document Printing** (bulk) utility, and printing the same document through it.
-5. Grid "Export to Excel" on a list, and a Query Manager result export.
-6. Switch ON "cancel print/layout events" and repeat 2-4: does each action really stop?
-7. Switch ON "cancel matching menu commands" and repeat: which commands stop? Then run "Re-invoke last cancelled menu command": does the action go through?
-8. Print the same invoice twice and compare the logged printed-flag value before and after.
-Send: the log file, the exact B1 version/patch, and a note of which actions did NOT stop.
+**Export guard (not built):** cancel the export/send menu commands on document forms, ask for approval, let through once. Known menu uids in R4.
 
-**What the results decide:** which event is the hook for print vs export; where the layout code and DocEntry come from; whether "count only when let through" is possible (an after-action event); whether the preview-window export can be intercepted at all (if not, it must be blocked by B1 authorizations, and that becomes a stated limit).
+## 4. Probe (`GuardProbe/`) and results
+Read-only add-on; log in `%TEMP%\GuardProbe.log`; menu **Modules > Guard Probe**. Run on production GLRI_PROD1 (B1 version 1000230, patch name not sent).
 
-## 5. Status (as of 2026-12-16, end of session 7)
-**Nothing compiled or run by the user.**
+- **R1** PrintEvent has BeforeAction and ActionSuccess. MenuEvent has no success flag. PrintEventType is always preview, so classify by the last menu uid.
+- **R2** Form 133 = A/R Invoice, 140 = Delivery. `DBDataSources.Item(0)` gives DocEntry and DocNum (empty on a blank form).
+- **R3** `Printed` (Y/N) exists on the document header tables. Whether a real print sets it is not tested.
+- **R4** Document form uids: 518 Page Setup, 519 Preview, 520 Print, 521 Preview Layouts, 522 Select Layout and Print; Send 3337/6657/6660/6659; Export 7176 PDF, 7172 Text, 7174 Unformatted, 7173 Image, 7175 XML, 7169 Excel, 7170 Word. Cancelling worked on 520, 521, 522, 3337, 7176, and 7172 (via PrintEvent). 7169/7170/7175 were not cancel-tested.
+- **R5** The layout cannot be known at cancel time.
+- **R6** Viewer window (type 10004100): Print is menu 520 only, with no document data.
+- **R7** Not tested: re-invoke after cancel, Printed flag on a real print, viewer export/send, bulk Document Printing, grid export, Query Manager export, Auto Export PDF (menu 47628). No test company.
+
+## 5. Status (end of session 12)
+**No Guard code has been confirmed compiled or working.** The user reported the runtime error `Invalid object name '@RG_ADMIN'` (table missing); `Store.cs` now shows a clear message for that. No report yet that setup succeeded.
+
 | Item | State |
 |---|---|
-| Probe add-on | Written (session 7). Event names and handler signatures are from memory: VERIFY at first build. |
-| Guard add-on (approval dialogs, UDT setup, admin forms, log form) | **Not started** (waits for the probe). |
-| UDT creation script/code | Not started. |
-| B1 authorization setup guide (remove native Print/Export for users, auto-start the add-on) | Not started. |
-| Archive of the old broker/add-on work | **Not done yet**: user action (see 6). |
+| Table setup, authorizer form, approval dialog | Written, not verified |
+| Reprint guard (invoice, delivery) | Written, not verified |
+| Export guard | Not started |
+| Approver list and remove-admin button | Offered, not decided |
+| Read-only log form, B1 authorization guide, auto-start, tests | Not started |
+| Archive of the old broker work (section 6) | User action, not confirmed |
 
-**Not implemented (everything in the target design):** layout/authorizer/admin/export-right/print/approval UDTs; approval dialog; reprint check; export check; admin forms (authorizer password set/reset, unlock); read-only log form; fail-closed behaviour; B1 authorization guide; installation/auto-start; tests.
-
-**Verify at first build:** `SAPBusinessOneSDK.dll` provides `SAPbouiCOM` and `SAPbobsCOM` types (else send `dir` of the SDK `Lib` folder); `Application.PrintEvent`, `Application.LayoutKeyEvent` and their info types; `mt_POPUP` menu parent under Modules (id 43520); `Application.ActivateMenuItem` re-invoke inside a menu handler; `Form.DataSources.DBDataSources.Item(0)` as header table; B1 client process bitness (x86).
-
-## 6. Archive of the previous design (session 1-5)
-The broker (`Broker/`), report list/viewer add-on (`Reports/`), `Docs/01-03` SQL, the old CLAUDE.md and the review findings of session 6 are **no longer part of the product**. Keep them in a git branch, not in the working tree:
+## 6. Archive of the previous design (sessions 1-6)
+`Broker/`, `Reports/`, `Docs/*.sql` are not part of the product. Keep them in a git branch:
 ```
 git checkout -b archive/broker-b3
 git add -A && git commit -m "Archive broker + report center design (sessions 1-6)"
 git push origin archive/broker-b3
-git checkout main        # then delete Broker/, Reports/, Docs/*.sql from main and add GuardProbe/
+git checkout main        # then delete Broker/, Reports/, Docs/*.sql from main
 ```
-Lessons worth keeping from the archive: user-chosen passwords are only as strong as the user picks them; the add-on cannot be fail-closed if it is not running (D16); "already printed by exact parameters" does not work for free-parameter reports, but "by DocEntry + layout" does for documents; Docnet/PDFium and Crystal x64 licensing were never verified.
+Lessons: user-chosen passwords are only as strong as the user picks them; the add-on cannot fail closed if it is not running; "already printed by exact parameters" does not work for free-parameter reports, but by document does.
 
 ## 7. Next steps in order
-| # | Step | Who | Output |
-|---|---|---|---|
-| 0 | Archive the old work (section 6); put `GuardProbe/` in the repo | user | clean tree |
-| 1 | Build `GuardProbe` (VS 2019, x86); send compiler errors, or `dir` of SDK `Lib` if types are missing | user | compiling probe |
-| 2 | Run the probe scenarios (section 4) on a **test company**; send log + B1 version/patch | user | probe data |
-| 3 | Fix the design from the probe (hook events, document/layout identification, export limits); update sections 2-3 | Claude | updated design |
-| 4 | Create UDTs (DI API setup code) and the config/admin seed; authorizer password form; admin list | Claude | `Guard/` project, UDT setup |
-| 5 | Reprint guard (print table, approval dialog, allow-once, counter, log) | Claude | working reprint control |
-| 6 | Export guard (export right, per-action approval) | Claude | working export control |
-| 7 | Read-only log list form | Claude | log form |
-| 8 | B1 authorization guide + add-on auto-start + limits text for management | Claude + administrator | deployment checklist |
-| 9 | Pilot on one company; review the logs for gaps (prints outside the add-on) | user | go / no-go |
+| # | Step | Who |
+|---|---|---|
+| 1 | Build `Guard` (x86), run Set up tables, preferably on a test company; send errors | user |
+| 2 | Test: first print free; second print asks approval; approval prints once; count rises; repeat as a normal user | user |
+| 3 | Confirm D19; decide on the approver list options | user |
+| 4 | Fix what the tests show; build the export guard | Claude |
+| 5 | Log list form | Claude |
+| 6 | B1 authorization guide, auto-start, limits text for management | Claude + administrator |
+| 7 | Pilot on one company; review logs for gaps | user |
+
+**Approver options offered:** (a) current rule plus approver list and remove-admin button (recommended); (b) each approver limited to certain users; (c) approvers can appoint approvers.
 
 ## 8. Limits that must be stated honestly
-- If the add-on is not running (closed, crashed, not installed on a PC), B1 prints and exports normally and nothing is logged. Mitigation: auto-start, native Print/Export rights removed (D16), review the print log for gaps.
-- Anyone with database access (SQL, Query Manager with rights, DI API) can read or alter the guard tables and the print history.
-- Export paths the probe finds not cancellable (for example from the preview window, grids, Query Manager) and printing to a PDF printer can only be reduced through B1 authorizations and workstation settings.
-- Screenshots and transcription cannot be prevented.
-- An authorizer's password is as strong as the administrator sets it; the administrator knows it when assigning.
-- "Count only when let through" depends on an after-action event the probe must confirm.
+- If the add-on is not running, B1 prints and exports normally and nothing is logged.
+- Anyone with database access can read or alter the guard tables and history.
+- Exports are not guarded yet.
+- Viewer printing may check the wrong document when several previews are open, and counts even if the print is then cancelled.
+- Bulk Document Printing and other untested routes may bypass the guard.
+- Screenshots cannot be prevented.
+- An authorizer's password is set by the administrator, who therefore knows it.
 
 ## 9. Repository map
 | Path | Purpose |
 |---|---|
 | `CLAUDE.md` | this file |
-| `GuardProbe/` | session 7 probe add-on (`GuardProbe.csproj`, `Program.cs`, `Probe.cs`, `App.config`); delete or keep as a diagnostic tool once the Guard exists |
-| `Guard/` (future) | the real add-on |
-| branch `archive/broker-b3` | everything from sessions 1-6 |
+| `Guard/` | the add-on (section 3) |
+| `GuardProbe/` (`Probe/`) | diagnostic probe |
+| branch `archive/broker-b3` | sessions 1-6 |
 
 ## 10. Verify list for the user
-B1 patch level (for example 10.0 FP 2405); B1 client is 32-bit; the test company is not production; who may register add-ons; the exact B1 document types in scope (A/R Invoice, Delivery, Credit Memo, Incoming Payment, ...).
+B1 patch level; B1 client is 32-bit; a test company; who may register add-ons; document types in scope beyond invoice and delivery.
 
 ## 11. Decision log
-- 2026-12-14..15 (s1-s5): hybrid broker design, report password flow (now archived).
-- 2026-12-16 (s6): review of the broker design; 27 findings; user questioned the complexity.
-- 2026-12-16 (s7): **direction changed** to a small Guard add-on (D1-D18); probe written; CLAUDE.md rewritten; broker work archived by decision.
+- s1-s5 (2026-12-14..15): hybrid broker design (archived).
+- s6 (2026-12-16): review, 27 findings; user questioned the complexity.
+- s7: direction changed to the Guard add-on (D1-D18).
+- s8-s9: probe results; D19 proposed.
+- s10-s12: Guard written; D10 changed; D19 assumed.
 
 ## 12. Session log (append newest last)
 ### Sessions 1-6 (archived design)
-Built the thin add-on + broker architecture (report list, viewer, server-side Crystal render, print/reprint gate, user-chosen report passwords, hash-chained audit) and reviewed it in session 6 (findings F-01..F-27, now only in branch `archive/broker-b3`). Never compiled by the user.
+Thin add-on plus broker (report list, viewer, server-side render, print gate, report passwords, audit). Never compiled by the user.
 
 ### Session 7 - 2026-12-16 - simplification
-Asked: the user said the whole thing is simply "a bunch of passwords per user that bypass the reprint prompt when a document number was already printed in the database, plus no unauthorized layout export in any format", and asked to revise what was done because it is too complex. A grilling interview (3 rounds) settled D1-D18.
-Done: rewrote this file around the Guard design; wrote the `GuardProbe` add-on (4 files). No old code was changed or deleted (archive is a user action).
-Files: `CLAUDE.md`, `GuardProbe/GuardProbe.csproj`, `GuardProbe/Program.cs`, `GuardProbe/Probe.cs`, `GuardProbe/App.config`.
-Not compiled or run.
-Open: probe results (section 4); whether B1 marks printed documents with its own flag on the user's document types (D9); exact document types in scope; whether preview-window export is interceptable.
-Next: user builds and runs the probe and sends the log; then step 3 of section 7.
+User described the need as passwords that bypass the reprint block, plus no unauthorized export. Design rewritten; `GuardProbe` written.
 
-### Probe results (sessions 8-9, all run on production GLRI_PROD1; B1 version 1000230, patch name not yet sent)
-R1 Events: PrintEvent has BeforeAction + ActionSuccess (after-event exists). MenuEvent has no success flag.
-   Every PrintEvent reports PrintEventType=pet_PrintPreview, even for Export > Text, so classify by the last MenuEvent uid.
-R2 Document: form type 133 = A/R Invoice, 140 = Delivery. DBDataSources.Item(0) gives DocEntry and DocNum
-   (both empty on a blank form: treat as "no document").
-R3 B1 printed flag: Printed (char Y/N) exists on ODLN ODPI OINV OJDT OPCH OPDN OPOR OQUT ORCT ORDR ORIN ORPD OVPM.
-   Y on old documents, N on new ones (OINV 84129). Whether a real print sets it is NOT yet tested (D9 stays open).
-R4 Menu hook uids on the document form: 518 Page Setup, 519 Preview, 520 Print, 521 Preview Layouts, 522 Select Layout and Print,
-   Send 3337 Message / 6657 Mailer / 6660 Outlook / 6659 Fax, Export 7176 PDF / 7172 Text / 7174 Unformatted / 7173 Image /
-   7175 Form to XML / 7169 MS-Excel / 7170 MS-Word. Cancelled with BubbleEvent=false (no after-event followed): 520, 521, 522, 3337, 7176.
-   Export 7169/7170/7175 raise only MenuEvent and were not cancelled (regex did not match). 7172 also raised a PrintEvent (cancelled).
-   Toolbar Preview = menu 519 (menu event, then PrintEvent), document readable.
-R5 Layout: PrintEvent.ReportCode/ReportTemplate are always empty; LayoutKeyEvent never fired. Default layout opens without a dialog;
-   its name appears only in the viewer window title (form type 10004100), after the action. Preview Layouts opens a picker (type 10060213),
-   but its contents were never captured. RDOC name-to-code mapping is unreliable (viewer titles did not match the DocName rows found).
-   => the layout cannot be known at cancel time on the document form.
-R6 Viewer window (type 10004100): Print = MenuEvent 520 only (no PrintEvent, no success flag), and it has no document header datasource.
-R7 NOT tested: re-invoke after cancel, whether a real Print changes Printed, viewer File>Export/Send, bulk Document Printing,
-   grid Export to Excel, Query Manager export, the Auto Export PDF Configuration (menu 47628) route. No test company exists yet.
-Consequence: monitor by document type + DocEntry (proposal D19), hook MenuEvent before-actions on document forms. D7 (layout flags) cannot work as written.
+### Sessions 8-9 - 2026-12-16 - probe runs
+Results R1-R7 (section 4). Fixed field reflection in `Probe.cs`. D19 proposed.
 
-### Session 8-9 - 2026-12-16 - probe runs
-Asked: user ran the probe five times (user-defined reports, menu dump, documents, RDOC query, cancel toggles) and asked to proceed.
-Done: fixed field-reflection in Probe.cs (public fields); found one PrintEvent with before/after; mapped document
-  menus, export/send uids and the printed-flag columns; showed menu-level cancel works. Results are in section 4 (R1-R7).
-Files: Probe/Probe.cs (field reflection; OnItem/DumpForm and a COMMAND log line were proposed, not confirmed applied).
-Decisions: D19 proposed, not confirmed.
-Open: D19; re-invoke; flag change on real print; viewer export/send; bulk Document Printing; grid export; test company; B1 patch.
-Next: UDT creation, authorizer password form, approval dialog (do not depend on the hook), then the reprint guard.
+### Session 10 - Guard foundation
+Added `Guard/`: table setup, admin bootstrap, authorizer form, approval dialog with lockout and log. User then hit `Invalid object name '@RG_ADMIN'`; added a clear missing-table message. User asked about adjusting approvers; options offered (section 7).
+
+### Session 11 - reprint guard
+Asked: remove `RG_AUTH` and `RG_USEREXP`, proceed. Done: removed `@RG_USEREXP`; kept `@RG_AUTH` because it holds the password hashes; added `ReprintGuard.cs`; updated `Store.cs`, `Program.cs`. Not compiled or run.
+
+### Session 12 - documentation
+Asked: add everything to `CLAUDE.md`. Done: rewrote this file with the current state. No code changed.
+Open: build and test results, D19, D9, approver options, `@RG_AUTH` removal if still wanted. Next: section 7.

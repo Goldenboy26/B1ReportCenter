@@ -1,0 +1,10 @@
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\bin\Debug\net48\Guard.exe.config
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\bin\Debug\net48\Guard.exe
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\bin\Debug\net48\Guard.pdb
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\bin\Debug\net48\SAPBusinessOneSDK.dll
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\obj\Debug\net48\Guard.AssemblyInfoInputs.cache
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\obj\Debug\net48\Guard.AssemblyInfo.cs
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\obj\Debug\net48\Guard.csproj.CoreCompileInputs.cache
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\obj\Debug\net48\Guard.csproj.CopyComplete
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\obj\Debug\net48\Guard.exe
+C:\Users\R3COM10\Downloads\B1ReportCenter\Guard\obj\Debug\net48\Guard.pdb
