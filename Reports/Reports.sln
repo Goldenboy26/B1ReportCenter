@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Reports", "Reports.csproj",
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "B1ReportSecurity.Broker", "..\Broker\B1ReportSecurity.Broker.csproj", "{C3155142-510F-4D89-836B-3B98D915EFFE}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GuardProbe", "..\Probe\GuardProbe.csproj", "{89557AAD-EE9B-48A4-9D20-269D01BF474F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{C3155142-510F-4D89-836B-3B98D915EFFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C3155142-510F-4D89-836B-3B98D915EFFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C3155142-510F-4D89-836B-3B98D915EFFE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89557AAD-EE9B-48A4-9D20-269D01BF474F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89557AAD-EE9B-48A4-9D20-269D01BF474F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89557AAD-EE9B-48A4-9D20-269D01BF474F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89557AAD-EE9B-48A4-9D20-269D01BF474F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

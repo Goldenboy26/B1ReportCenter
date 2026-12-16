@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "oAf8BZyLJhnqWNrk5fGyTHF5Uax2bv/Mv8X4dMkW9H/tRTZ9AHW4M28KCplJkCWkGiL60rf8J7/BQOu6pAJn4w==",
+  "dgSpecHash": "GyK2KmLw1ue/rVVRjiXwzvYoqYu40+dmSkAYR3uvnB+D0/qSo1ZNIf/P8w6LgDeEwFPsNB3No0B3dMP6p092fw==",
   "success": true,
-  "projectFilePath": "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter_v3\\B1ReportCenter\\Broker\\B1ReportSecurity.Broker.csproj",
+  "projectFilePath": "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter\\Broker\\B1ReportSecurity.Broker.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\R3COM10\\.nuget\\packages\\docnet.core\\2.6.0\\docnet.core.2.6.0.nupkg.sha512"
   ],

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x86</PlatformTarget>   <!-- must match the B1 client process; confirm with Task Manager (32-bit) -->
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GuardProbe</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Path given by the user: C:\Program Files (x86)\SAP\SAP Business One SDK. VERIFY that Lib\SAPBusinessOneSDK.dll exists and that it also provides
+         SAPbouiCOM / SAPbobsCOM. If the build says those types are missing, send the output of:  dir "C:\Program Files (x86)\SAP\SAP Business One SDK\Lib" -->
+    <Reference Include="SAPBusinessOneSDK">
+      <HintPath>C:\Program Files (x86)\SAP\SAP Business One SDK\Lib\SAPBusinessOneSDK.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="App.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

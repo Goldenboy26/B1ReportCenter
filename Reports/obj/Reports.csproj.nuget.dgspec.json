@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter_v3\\B1ReportCenter\\Reports\\Reports.csproj": {}
+    "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter\\Reports\\Reports.csproj": {}
   },
   "projects": {
-    "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter_v3\\B1ReportCenter\\Reports\\Reports.csproj": {
+    "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter\\Reports\\Reports.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter_v3\\B1ReportCenter\\Reports\\Reports.csproj",
+        "projectUniqueName": "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter\\Reports\\Reports.csproj",
         "projectName": "Reports",
-        "projectPath": "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter_v3\\B1ReportCenter\\Reports\\Reports.csproj",
+        "projectPath": "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter\\Reports\\Reports.csproj",
         "packagesPath": "C:\\Users\\R3COM10\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter_v3\\B1ReportCenter\\Reports\\obj\\",
+        "outputPath": "C:\\Users\\R3COM10\\Downloads\\B1ReportCenter\\Reports\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
