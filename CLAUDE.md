@@ -49,6 +49,7 @@ Not goals: server-side rendering, previews, a broker, report lists, print queues
 | `Store.cs` | table setup, admin check, authorizer passwords (PBKDF2-SHA256, 210000 iterations), approval log, print counts |
 | `Forms.cs` | authorizer form (set/reset, disable, make admin) and approval dialog |
 | `ReprintGuard.cs` | cancels preview/print of an already printed document, opens the dialog, re-invokes the menu command |
+| `ExportGuard.cs` | cancels export/send commands, opens the dialog, re-invokes the menu command |
 
 **UDTs:**
 | UDT | Content |
@@ -65,7 +66,7 @@ Not goals: server-side rendering, previews, a broker, report lists, print queues
 
 **Setup:** run by a B1 superuser; the first one to run it becomes the first administrator. Tables are created in the company currently logged into.
 
-**Export guard (not built):** cancel the export/send menu commands on document forms, ask for approval, let through once. Known menu uids in R4.
+**Export flow:** menu 7176, 7172, 7174, 7173, 7175, 7169, 7170, 3337, 6657, 6659, 6660 on form 133 or 140 is always cancelled, approval is asked (action `EXPORT`), and the command is re-invoked once (10-second window, same command and same document). A document with no DocEntry (not yet added) is blocked. In the viewer window (10004100) approval is asked even if no document is known (`viewer|unknown`). For 10 seconds after a blocked export the PrintEvent is cancelled too (R4: Text), until another menu command is used. Other forms are not guarded.
 
 ## 4. Probe (`GuardProbe/`) and results
 Read-only add-on; log in `%TEMP%\GuardProbe.log`; menu **Modules > Guard Probe**. Run on production GLRI_PROD1 (B1 version 1000230, patch name not sent).
@@ -78,14 +79,14 @@ Read-only add-on; log in `%TEMP%\GuardProbe.log`; menu **Modules > Guard Probe**
 - **R6** Viewer window (type 10004100): Print is menu 520 only, with no document data.
 - **R7** Not tested: re-invoke after cancel, Printed flag on a real print, viewer export/send, bulk Document Printing, grid export, Query Manager export, Auto Export PDF (menu 47628). No test company.
 
-## 5. Status (end of session 12)
+## 5. Status (end of session 13)
 **No Guard code has been confirmed compiled or working.** The user reported the runtime error `Invalid object name '@RG_ADMIN'` (table missing); `Store.cs` now shows a clear message for that. No report yet that setup succeeded.
 
 | Item | State |
 |---|---|
 | Table setup, authorizer form, approval dialog | Written, not verified |
 | Reprint guard (invoice, delivery) | Written, not verified |
-| Export guard | Not started |
+| Export guard (invoice, delivery) | Written, not verified |
 | Approver list and remove-admin button | Offered, not decided |
 | Read-only log form, B1 authorization guide, auto-start, tests | Not started |
 | Archive of the old broker work (section 6) | User action, not confirmed |
@@ -104,9 +105,9 @@ Lessons: user-chosen passwords are only as strong as the user picks them; the ad
 | # | Step | Who |
 |---|---|---|
 | 1 | Build `Guard` (x86), run Set up tables, preferably on a test company; send errors | user |
-| 2 | Test: first print free; second print asks approval; approval prints once; count rises; repeat as a normal user | user |
+| 2 | Test: first print free; second print asks approval; approval prints once; count rises; repeat as a normal user. Test each export and send command: blocked, then works once after approval | user |
 | 3 | Confirm D19; decide on the approver list options | user |
-| 4 | Fix what the tests show; build the export guard | Claude |
+| 4 | Fix what the tests show | Claude |
 | 5 | Log list form | Claude |
 | 6 | B1 authorization guide, auto-start, limits text for management | Claude + administrator |
 | 7 | Pilot on one company; review logs for gaps | user |
@@ -116,7 +117,8 @@ Lessons: user-chosen passwords are only as strong as the user picks them; the ad
 ## 8. Limits that must be stated honestly
 - If the add-on is not running, B1 prints and exports normally and nothing is logged.
 - Anyone with database access can read or alter the guard tables and history.
-- Exports are not guarded yet.
+- Only invoice and delivery forms have guarded exports. Reports, grids, Query Manager, PDF printers and Auto Export PDF (menu 47628) are not guarded.
+- Cancel was tested by the probe only for 3337, 7176 and 7172; the other export/send commands are untested.
 - Viewer printing may check the wrong document when several previews are open, and counts even if the print is then cancelled.
 - Bulk Document Printing and other untested routes may bypass the guard.
 - Screenshots cannot be prevented.
@@ -159,3 +161,7 @@ Asked: remove `RG_AUTH` and `RG_USEREXP`, proceed. Done: removed `@RG_USEREXP`; 
 ### Session 12 - documentation
 Asked: add everything to `CLAUDE.md`. Done: rewrote this file with the current state. No code changed.
 Open: build and test results, D19, D9, approver options, `@RG_AUTH` removal if still wanted. Next: section 7.
+
+### Session 13 - export guard
+Asked: proceed to the next task. Done: added `Guard/ExportGuard.cs`; wired it in `Program.cs`; in `ReprintGuard.cs` an approval now applies only to the same document (D11; before, it was tied to the menu command only). Decisions (Claude, to be confirmed): exports guarded on invoice and delivery only; unadded documents blocked from export. Not compiled against the SAP SDK and not run; only a syntax and type check against hand-written stand-in SAP types passed.
+Open: build and test results, D19, D9, approver options. Next: section 7, steps 1-3.

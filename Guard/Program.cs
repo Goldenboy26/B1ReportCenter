@@ -8,6 +8,7 @@ namespace Guard
         private const string ROOT = "RG_ROOT", SETUP = "RG_SETUP", AUTH = "RG_AUTHF", TEST = "RG_TEST";
         private static Store _store;
         private static ReprintGuard _guard;
+        private static ExportGuard _export;
 
         [STAThread]
         private static void Main(string[] args)
@@ -18,7 +19,8 @@ namespace Guard
                 var b1 = Application.SBO_Application;
                 _store = new Store((SAPbobsCOM.Company)b1.Company.GetDICompany());
                 _guard = new ReprintGuard(_store);
-                b1.PrintEvent += _guard.OnPrint;
+                _export = new ExportGuard(_store, _guard);
+                b1.PrintEvent += OnPrint;
                 Menu("43520", ROOT, "Print Guard", SAPbouiCOM.BoMenuType.mt_POPUP);
                 Menu(ROOT, SETUP, "Set up tables", SAPbouiCOM.BoMenuType.mt_STRING);
                 Menu(ROOT, AUTH, "Authorizers", SAPbouiCOM.BoMenuType.mt_STRING);
@@ -46,7 +48,11 @@ namespace Guard
         {
             bubble = true;
             if (!e.BeforeAction) return;
-            if (e.MenuUID != SETUP && e.MenuUID != AUTH && e.MenuUID != TEST) { _guard.OnMenu(e.MenuUID, out bubble); return; }
+            if (e.MenuUID != SETUP && e.MenuUID != AUTH && e.MenuUID != TEST)
+            {
+                if (!_export.OnMenu(e.MenuUID, out bubble)) _guard.OnMenu(e.MenuUID, out bubble);
+                return;
+            }
             bubble = false;
             try
             {
@@ -56,6 +62,12 @@ namespace Guard
                 else Forms.Approval(_store, "REPRINT", "TEST", ok => Say(ok ? "Approved." : "Not approved."));
             }
             catch (Exception ex) { Say(ex.Message); }
+        }
+
+        private static void OnPrint(ref SAPbouiCOM.PrintEventInfo e, out bool bubble)
+        {
+            _export.OnPrint(ref e, out bubble);
+            if (bubble) _guard.OnPrint(ref e, out bubble);
         }
 
         internal static void Say(string m) { Application.SBO_Application.MessageBox(m); }

@@ -7,13 +7,17 @@ namespace Guard
     internal sealed class ReprintGuard
     {
         private const string PREVIEW = "519", PRINT = "520", PREVIEW_LAYOUTS = "521", SELECT_PRINT = "522", VIEWER = "10004100";
-        private sealed class Doc { public string Key, Num; }
+        internal sealed class Doc { public string Key, Num; }
 
         private readonly Store _s;
         private Doc _printing, _previewed;              // waiting for the print result / last document previewed
-        private string _passUid; private DateTime _passUntil;
+        private string _passUid, _passKey; private DateTime _passUntil;
 
         public ReprintGuard(Store s) { _s = s; }
+
+        public void ForgetPrint() { _printing = null; }
+        public string PreviewedKey { get { return _previewed == null ? null : _previewed.Key; } }
+        public static bool IsCovered(string formType) { return formType == "133" || formType == "140"; }
 
         public void OnMenu(string uid, out bool bubble)
         {
@@ -29,7 +33,7 @@ namespace Guard
                 if (doc == null) return;
                 monitored = true;
 
-                if (uid == _passUid && DateTime.UtcNow < _passUntil) { _passUid = null; Allow(uid, viewer, doc); return; }
+                if (uid == _passUid && doc.Key == _passKey && DateTime.UtcNow < _passUntil) { _passUid = null; Allow(uid, viewer, doc); return; }
                 if (_s.PrintCount(doc.Key) == 0) { Allow(uid, viewer, doc); return; }
 
                 bubble = false;
@@ -38,7 +42,7 @@ namespace Guard
                 {
                     if (!ok) return;
                     app.Forms.Item(formUid).Select();
-                    _passUid = uid; _passUntil = DateTime.UtcNow.AddSeconds(10);
+                    _passUid = uid; _passKey = doc.Key; _passUntil = DateTime.UtcNow.AddSeconds(10);
                     app.ActivateMenuItem(uid);
                 });
             }
@@ -67,7 +71,7 @@ namespace Guard
             else _previewed = doc;
         }
 
-        private static Doc Read(SAPbouiCOM.Form f)
+        public static Doc Read(SAPbouiCOM.Form f)
         {
             string type = f.TypeEx == "133" ? "13" : f.TypeEx == "140" ? "15" : null;
             if (type == null) return null;
